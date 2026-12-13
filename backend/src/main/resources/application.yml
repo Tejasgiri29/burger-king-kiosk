@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: bk-kiosk
+  datasource:
+    url: jdbc:postgresql://localhost:5433/bk_kiosk?options=-c%20timezone=UTC
+    username: bk_user
+    password: bk_pass
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.hibernate.SQL: debug

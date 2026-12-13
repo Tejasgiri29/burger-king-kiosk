@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: bk-postgres
+    environment:
+      - POSTGRES_DB=bk_kiosk
+      - POSTGRES_USER=bk_user
+      - POSTGRES_PASSWORD=bk_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - bk_pgdata:/var/lib/postgresql/data
+
+volumes:
+  bk_pgdata:
