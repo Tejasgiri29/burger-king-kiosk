@@ -1,13 +1,12 @@
 package com.bk.kiosk;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
 class KioskApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
-
+    @Test
+    void contextLoads() {
+        // Intentionally empty — real logic is covered in service + controller tests.
+        // We don't load the full Spring context here to avoid needing a running Postgres.
+    }
 }
