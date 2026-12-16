@@ -1,5 +1,5 @@
 \# 🍔 Burger King Kiosk System
-
+![CI](https://github.com/Tejasgiri29/burger-king-kiosk/actions/workflows/ci.yml/badge.svg)
 
 
 A self-service ordering kiosk built with Spring Boot + React.
