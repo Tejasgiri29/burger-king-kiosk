@@ -113,4 +113,10 @@ public class OrderService {
                 o.getTotalAmount(), o.getCreatedAt(), items
         );
     }
+
+    public OrderResponse getById(Long id) {
+    return orderRepo.findById(id)
+            .map(this::toResponse)
+            .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
+    }
 }

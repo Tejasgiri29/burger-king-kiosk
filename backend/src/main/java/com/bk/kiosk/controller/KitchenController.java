@@ -1,20 +1,14 @@
 package com.bk.kiosk.controller;
 
-import java.util.List;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.bk.kiosk.dto.OrderResponse;
 import com.bk.kiosk.entity.OrderStatus;
+import com.bk.kiosk.service.OrderEventPublisher;
 import com.bk.kiosk.service.OrderService;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/kitchen")
@@ -22,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 public class KitchenController {
 
     private final OrderService orderService;
+    private final OrderEventPublisher eventPublisher;
 
     @GetMapping("/orders")
     public List<OrderResponse> queue(@RequestParam OrderStatus status) {
@@ -32,6 +27,7 @@ public class KitchenController {
     public ResponseEntity<Void> update(@PathVariable Long id,
                                        @RequestParam OrderStatus status) {
         orderService.updateStatus(id, status);
+        eventPublisher.publish(orderService.getById(id));
         return ResponseEntity.noContent().build();
     }
 }

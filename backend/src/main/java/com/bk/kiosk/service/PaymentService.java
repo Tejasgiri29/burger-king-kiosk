@@ -1,23 +1,18 @@
 package com.bk.kiosk.service;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import com.bk.kiosk.dto.PaymentRequest;
 import com.bk.kiosk.dto.PaymentResponse;
-import com.bk.kiosk.entity.Order;
-import com.bk.kiosk.entity.OrderStatus;
-import com.bk.kiosk.entity.Payment;
-import com.bk.kiosk.entity.PaymentStatus;
+import com.bk.kiosk.entity.*;
 import com.bk.kiosk.exception.BusinessException;
 import com.bk.kiosk.exception.ResourceNotFoundException;
 import com.bk.kiosk.repository.OrderRepository;
 import com.bk.kiosk.repository.PaymentRepository;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +21,8 @@ public class PaymentService {
 
     private final OrderRepository orderRepo;
     private final PaymentRepository paymentRepo;
+    private final OrderService orderService;
+    private final OrderEventPublisher eventPublisher;
 
     public PaymentResponse pay(String orderNumber, PaymentRequest req) {
         Order order = orderRepo.findByOrderNumber(orderNumber)
@@ -36,7 +33,6 @@ public class PaymentService {
             throw new BusinessException("Order is not awaiting payment");
         }
 
-        // Mock payment gateway: 95% success
         boolean success = Math.random() > 0.05;
 
         Payment payment = Payment.builder()
@@ -52,6 +48,7 @@ public class PaymentService {
 
         if (success) {
             order.setStatus(OrderStatus.PAID);
+            eventPublisher.publish(orderService.getById(order.getId()));
         }
 
         return new PaymentResponse(

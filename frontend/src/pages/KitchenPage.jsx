@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, setAuthToken } from '../api/kioskApi';
+import { Client } from '@stomp/stompjs';
 
 export default function KitchenPage() {
   const [paid, setPaid] = useState([]);
@@ -22,18 +23,42 @@ export default function KitchenPage() {
 
   useEffect(() => {
     load();
-    const t = setInterval(load, 5000);
-    return () => clearInterval(t);
+
+    const client = new Client({
+      brokerURL: 'ws://localhost:8080/ws',
+      reconnectDelay: 3000,
+      onConnect: () => {
+        console.log('WS connected');
+        client.subscribe('/topic/orders', () => {
+          load();
+        });
+      },
+      onStompError: (f) => console.error('STOMP error', f),
+    });
+
+    client.activate();
+
+    return () => {
+      client.deactivate();
+    };
   }, []);
 
   const markReady = async (id) => {
-    await api.updateStatus(id, 'READY');
-    load();
+    try {
+      await api.updateStatus(id, 'READY');
+      load();
+    } catch (e) {
+      if (e.message === 'Unauthorized') navigate('/login');
+    }
   };
 
   const markCompleted = async (id) => {
-    await api.updateStatus(id, 'COMPLETED');
-    load();
+    try {
+      await api.updateStatus(id, 'COMPLETED');
+      load();
+    } catch (e) {
+      if (e.message === 'Unauthorized') navigate('/login');
+    }
   };
 
   return (
@@ -41,18 +66,18 @@ export default function KitchenPage() {
       <header className="bk-header">
         <h1>👨‍🍳 Kitchen Board</h1>
         <div style={{ display: 'flex', gap: 8 }}>
-        <button className="nav-btn" onClick={() => navigate('/')}>
-          Back to Kiosk
-        </button>
-        <button
-          className="nav-btn"
+          <button className="nav-btn" onClick={() => navigate('/')}>
+            Back to Kiosk
+          </button>
+          <button
+            className="nav-btn"
             onClick={() => {
               setAuthToken(null);
               navigate('/login');
-          }}
-        >
-          Logout
-        </button>
+            }}
+          >
+            Logout
+          </button>
         </div>
       </header>
       <div className="kitchen-wrap">
