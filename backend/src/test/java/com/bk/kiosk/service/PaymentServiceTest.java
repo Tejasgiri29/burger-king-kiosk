@@ -11,6 +11,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -21,10 +23,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class PaymentServiceTest {
 
     @Mock OrderRepository orderRepo;
     @Mock PaymentRepository paymentRepo;
+    @Mock OrderService orderService;
+    @Mock OrderEventPublisher eventPublisher;
     @InjectMocks PaymentService paymentService;
 
     private Order pendingOrder(String num) {
@@ -59,14 +64,11 @@ class PaymentServiceTest {
         Order o = pendingOrder("BK-2");
         when(orderRepo.findByOrderNumber("BK-2")).thenReturn(Optional.of(o));
         when(paymentRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(orderService.getById(any())).thenReturn(null);
 
-        // Mock 95% success — force by seeding Math.random mock would be heavy;
-        // just call pay and assert it doesn't throw
         var resp = paymentService.pay("BK-2", new PaymentRequest(PaymentMethod.CARD));
         assertNotNull(resp.transactionId());
         assertNotNull(resp.paidAt());
-        // Note: random success may fail 5% — retry-able test-safe pattern is to check
-        // payment status matches order status after
         if (resp.status() == PaymentStatus.SUCCESS) {
             assertEquals(OrderStatus.PAID, o.getStatus());
         }

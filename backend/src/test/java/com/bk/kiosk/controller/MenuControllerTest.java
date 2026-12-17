@@ -1,30 +1,33 @@
 package com.bk.kiosk.controller;
 
-import java.math.BigDecimal;
-import java.util.List;
-
+import com.bk.kiosk.dto.MenuItemResponse;
+import com.bk.kiosk.entity.Category;
+import com.bk.kiosk.security.JwtAuthFilter;
+import com.bk.kiosk.security.JwtService;
+import com.bk.kiosk.service.MenuService;
 import org.junit.jupiter.api.Test;
-import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import com.bk.kiosk.dto.MenuItemResponse;
-import com.bk.kiosk.entity.Category;
-import com.bk.kiosk.service.MenuService;
-
-@WebMvcTest(MenuController.class)
+@WebMvcTest(controllers = MenuController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class MenuControllerTest {
 
-    @Autowired
-    MockMvc mvc;
+    @Autowired MockMvc mvc;
 
-    @MockitoBean
-    MenuService menuService;
+    @MockitoBean MenuService menuService;
+    @MockitoBean JwtService jwtService;
+    @MockitoBean JwtAuthFilter jwtAuthFilter;
 
     @Test
     void categoriesEndpointReturns200() throws Exception {
