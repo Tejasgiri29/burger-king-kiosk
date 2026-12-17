@@ -1,10 +1,28 @@
 const BASE = '/api';
 
+let authToken = localStorage.getItem('bk_token') || '';
+
+export function setAuthToken(token) {
+  authToken = token;
+  if (token) localStorage.setItem('bk_token', token);
+  else localStorage.removeItem('bk_token');
+}
+
+export function getAuthToken() {
+  return authToken;
+}
+
 async function request(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+
   const res = await fetch(BASE + path, {
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     ...options,
   });
+  if (res.status === 401 || res.status === 403) {
+    throw new Error('Unauthorized');
+  }
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
     try {

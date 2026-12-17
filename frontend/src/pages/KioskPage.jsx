@@ -63,9 +63,6 @@ export default function KioskPage() {
     <>
       <header className="bk-header">
         <h1>🍔 Burger King Kiosk</h1>
-        <button className="nav-btn" onClick={() => navigate('/kitchen')}>
-          Kitchen View
-        </button>
       </header>
 
       <div className="kiosk-layout">

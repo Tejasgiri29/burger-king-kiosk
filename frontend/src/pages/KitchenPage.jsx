@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api } from '../api/kioskApi';
+import { api, setAuthToken } from '../api/kioskApi';
 
 export default function KitchenPage() {
   const [paid, setPaid] = useState([]);
@@ -16,7 +16,7 @@ export default function KitchenPage() {
       setPaid(p);
       setReady(r);
     } catch (e) {
-      console.error(e);
+      if (e.message === 'Unauthorized') navigate('/login');
     }
   };
 
@@ -40,9 +40,20 @@ export default function KitchenPage() {
     <>
       <header className="bk-header">
         <h1>👨‍🍳 Kitchen Board</h1>
+        <div style={{ display: 'flex', gap: 8 }}>
         <button className="nav-btn" onClick={() => navigate('/')}>
           Back to Kiosk
         </button>
+        <button
+          className="nav-btn"
+            onClick={() => {
+              setAuthToken(null);
+              navigate('/login');
+          }}
+        >
+          Logout
+        </button>
+        </div>
       </header>
       <div className="kitchen-wrap">
         <div className="kitchen-cols">

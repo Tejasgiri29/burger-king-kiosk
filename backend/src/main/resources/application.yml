@@ -20,3 +20,11 @@ server:
 logging:
   level:
     org.hibernate.SQL: debug
+
+app:
+  jwt:
+    secret: mySecretKeyForBurgerKingKioskProject2026ChangeInProd1234
+    expiration-ms: 86400000
+  admin:
+    username: admin
+    password: admin123
