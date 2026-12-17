@@ -45,9 +45,9 @@ A full-stack **self-order kiosk** for a Burger King style restaurant. Customers 
 |-------|---------|
 | ![Kiosk](docs/screenshots/kiosk.png) | ![Payment](docs/screenshots/payment.png) |
 
-| Confirmation | Kitchen Board |
+| Login | Kitchen Board |
 |--------------|---------------|
-| ![Confirmation](docs/screenshots/confirmation.png) | ![Kitchen](docs/screenshots/kitchen.png) |
+| ![Login](docs/screenshots/login.png) | ![Kitchen](docs/screenshots/kitchen.png) |
 
 > Run `docker-compose up` and open `http://localhost:5173` to see it live.
 
