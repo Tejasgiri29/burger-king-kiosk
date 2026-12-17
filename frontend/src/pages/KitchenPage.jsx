@@ -25,16 +25,16 @@ export default function KitchenPage() {
     load();
 
     const client = new Client({
-      brokerURL: 'ws://localhost:8080/ws',
-      reconnectDelay: 3000,
-      onConnect: () => {
-        console.log('WS connected');
-        client.subscribe('/topic/orders', () => {
-          load();
-        });
-      },
-      onStompError: (f) => console.error('STOMP error', f),
+  brokerURL: `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws`,
+  reconnectDelay: 3000,
+  onConnect: () => {
+    console.log('WS connected');
+    client.subscribe('/topic/orders', () => {
+      load();
     });
+  },
+  onStompError: (f) => console.error('STOMP error', f),
+});
 
     client.activate();
 

@@ -3,13 +3,39 @@ services:
     image: postgres:16
     container_name: bk-postgres
     environment:
-      - POSTGRES_DB=bk_kiosk
-      - POSTGRES_USER=bk_user
-      - POSTGRES_PASSWORD=bk_pass
+      POSTGRES_DB: bk_kiosk
+      POSTGRES_USER: bk_user
+      POSTGRES_PASSWORD: bk_pass
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - bk_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bk_user -d bk_kiosk"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: bk-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/bk_kiosk?options=-c%20timezone=UTC
+      SPRING_DATASOURCE_USERNAME: bk_user
+      SPRING_DATASOURCE_PASSWORD: bk_pass
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: bk-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
 
 volumes:
   bk_pgdata:
